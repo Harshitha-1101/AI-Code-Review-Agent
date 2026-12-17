@@ -1,0 +1,33 @@
+# Environment variables & local secret files (NEVER commit secrets)
+.env
+backend/.env
+frontend/.env
+api_keys.txt
+*api_key*.txt
+
+# Python / Virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+backend/.venv/
+.venv/
+venv/
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+codemind.db
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Logs & OS
+*.log
+*.mp4
+.DS_Store
+Thumbs.db

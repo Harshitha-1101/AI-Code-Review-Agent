@@ -1,0 +1,66 @@
+rules:
+  - id: codemind-python-sql-string-concat
+    pattern-either:
+      - pattern: $Q = "..." + $X
+      - pattern: $Q = $X + "..."
+      - pattern: $CUR.execute("..." + $X, ...)
+      - pattern: execute("..." + $X, ...)
+      - pattern: $CUR.execute(f"...", ...)
+      - pattern: execute(f"...", ...)
+      - pattern: $CUR.execute("..." % $X, ...)
+      - pattern: $CUR.execute("...".format(...), ...)
+    message: >-
+      Potential SQL injection: SQL query appears to be constructed using string concatenation or interpolation. Use parameterized queries instead.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
+
+  - id: codemind-python-hardcoded-secret
+    patterns:
+      - pattern: $KEY = "..."
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i)^.*(secret|api_key|apikey|password|passwd|token|private_key).*$
+    message: >-
+      Potential hardcoded credential or secret detected. Load secrets from environment variables or a secret manager.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-798: Hardcoded Credentials"
+
+  - id: codemind-python-eval-exec
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+    message: >-
+      Avoid dynamic code execution via eval() or exec(), which can lead to arbitrary code execution if input is untrusted.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-95: Code Injection"
+
+  - id: codemind-python-subprocess-shell-true
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    message: >-
+      Avoid subprocess with shell=True. Pass an argument list with shell=False to prevent command injection.
+    languages: [python]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-78: OS Command Injection"
+
+  - id: codemind-python-pickle-loads
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+    message: >-
+      Unsafe deserialization with pickle. Never unpickle untrusted data; prefer JSON or validated schemas.
+    languages: [python]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-502: Deserialization of Untrusted Data"
