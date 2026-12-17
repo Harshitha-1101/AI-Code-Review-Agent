@@ -46,6 +46,14 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.middleware("http")
+    async def add_security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
     app.include_router(dashboard.router)
     app.include_router(review.router)
     app.include_router(feedback.router)
@@ -67,8 +75,9 @@ def create_app() -> FastAPI:
         def serve_spa(full_path: str):
             if full_path.startswith("api/") or full_path == "api":
                 raise HTTPException(status_code=404, detail="API endpoint not found.")
-            candidate = (FRONTEND_DIST / full_path).resolve()
-            if candidate.is_file() and str(candidate).startswith(str(FRONTEND_DIST.resolve())):
+            dist_root = FRONTEND_DIST.resolve()
+            candidate = (dist_root / full_path).resolve()
+            if candidate.is_file() and candidate.is_relative_to(dist_root):
                 return FileResponse(str(candidate))
             return FileResponse(str(index_html))
 

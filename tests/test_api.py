@@ -9,6 +9,8 @@ from app.services.groq_service import GroqServiceError, _extract_json_payload
 def test_health_and_empty_dashboard(client):
     health = client.get("/api/health")
     assert health.status_code == 200
+    assert health.headers.get("x-content-type-options") == "nosniff"
+    assert health.headers.get("x-frame-options") == "DENY"
     assert health.json()["groq_configured"] is False
     assert health.json()["hindsight"]["status"] == "unconfigured"
 

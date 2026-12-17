@@ -47,6 +47,11 @@ const fn = eval(req.query.f);
     assert "pattern-hardcoded-secret" in java_rules
     assert "pattern-empty-catch" in java_rules
 
+    # Normal JS template literal without SQL should not false-positive as SQL injection
+    clean_js = "const url = `/api/reviews/${reviewId}`;\n"
+    _v2, _s2, clean_findings = analyze_universal_patterns(clean_js, "javascript")
+    assert clean_findings == []
+
 
 def test_ast_valid_python_code():
     code = '''def add(a: int, b: int) -> int:

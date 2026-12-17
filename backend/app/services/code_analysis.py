@@ -289,7 +289,7 @@ def analyze_python_ast(code: str) -> tuple[bool, str, list[StaticFindingOut]]:
 
 
 _GENERIC_SQL_CONCAT_RE = re.compile(
-    r"""(["'`][^"'`]*\b(SELECT|INSERT|UPDATE|DELETE|DROP)\b[^"'`]*["'`]\s*(\+|\.concat)|\$\{[^}]+\}[^`]*`|\bsprintf\s*\(\s*["'][^"']*\b(SELECT|INSERT|UPDATE|DELETE)\b)""",
+    r"""(["'`][^"'`]*\b(SELECT|INSERT|UPDATE|DELETE|DROP)\b[^"'`]*["'`]\s*(\+|\.concat)|\bsprintf\s*\(\s*["'][^"']*\b(SELECT|INSERT|UPDATE|DELETE)\b)""",
     re.IGNORECASE,
 )
 _GENERIC_SQL_TEMPLATE_RE = re.compile(
